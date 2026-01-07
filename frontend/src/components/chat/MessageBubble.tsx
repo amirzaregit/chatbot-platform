@@ -18,17 +18,16 @@ export function MessageBubble({ message }: MessageBubbleProps) {
     navigator.clipboard.writeText(message.content)
     setCopied(true)
 
-    // Reset copied state after 1.5s
     setTimeout(() => setCopied(false), 1500)
   }
 
   return (
     <div className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[75%]`}>
+      <div className={`flex flex-col ${isUser ? 'items-end max-w-[75%]' : 'items-start max-w-[95%]'}`}>
         <div
           dir="auto"
           style={{ whiteSpace: 'pre-wrap' }}
-          className={`rounded-3xl p-4 break-words ${
+          className={`rounded-3xl p-4 break-words w-full ${
             isUser
               ? 'bg-gray-100 text-black text-sm'
               : `text-md ${message.isError ? 'bg-red-400 text-white' : 'text-gray-900'}`
@@ -41,7 +40,6 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           )}
         </div>
 
-        {/* Copy button only for assistant messages */}
         <div className="px-4 py-2">
           {!isUser && !message.isStreaming && !message.isError &&(
             <button

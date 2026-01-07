@@ -2,12 +2,14 @@
 
 import { useState, useRef } from 'react'
 import { ChatMessage } from '@/types/chat'
+import { useRouter } from 'next/navigation'
 
 export function useChat() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const router = useRouter()
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return
@@ -37,12 +39,15 @@ export function useChat() {
     try {
       const buffer: string[] = []
 
-      const res = await fetch(`${API_URL}/api/stream/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+      const res = await fetch("/api/chat/stream", {
+        method: "POST",
         body: JSON.stringify({ question: text }),
         signal: controller.signal,
-      })
+      });
+      
+      if (res.status == 401) {
+        router.replace('/login')
+      }
 
       if (!res.body) throw new Error('No response body')
 
@@ -54,7 +59,6 @@ export function useChat() {
         if (done) break
         buffer.push(decoder.decode(value, { stream: true }))
 
-        // flush every 20 chars
         if (buffer.join('').length > 20) {
           const chunk = buffer.join('')
           setMessages(prev =>
@@ -68,7 +72,6 @@ export function useChat() {
         }
       }
 
-      // flush remaining
       if (buffer.length > 0) {
         setMessages(prev =>
           prev.map(msg =>
