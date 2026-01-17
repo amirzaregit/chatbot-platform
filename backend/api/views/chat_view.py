@@ -5,6 +5,7 @@ from api.serializers.chat_serializer import ChatRequestSerializer
 from engine.services.chat_service import ChatService
 from django.http import StreamingHttpResponse
 from rest_framework.permissions import IsAuthenticated
+from uuid import UUID
 
 chat_service = ChatService()
 
@@ -32,11 +33,11 @@ class ChatStreamView(SSEMixin, APIView):
     """
     
     permission_classes = [IsAuthenticated]
-    def post(self, request):
+    def post(self, request, session_id: UUID):
         serializer = ChatRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         question = serializer.validated_data["question"]
 
-        response = StreamingHttpResponse(chat_service.stream(question), content_type="text/plain")
+        response = StreamingHttpResponse(chat_service.stream(question, user=request.user, session_id=session_id), content_type="text/plain")
         return response

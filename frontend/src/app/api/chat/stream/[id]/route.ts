@@ -14,7 +14,11 @@ async function refreshAccessToken(refreshToken: string) {
   return res.json();
 }
 
-export async function POST(req: Request) {
+export async function POST(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
+  const { id } = await params;
   const { question } = await req.json();
   const cookieStore = await cookies();
 
@@ -26,7 +30,7 @@ export async function POST(req: Request) {
   }
 
   const makeStreamRequest = async (token: string) => {
-    return fetch(`${DJANGO_API}/api/stream/`, {
+    return fetch(`${DJANGO_API}/api/stream/${id}/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

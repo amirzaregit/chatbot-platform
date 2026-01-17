@@ -22,6 +22,7 @@ def custom_exception_handler(exc, context):
             status_code=response.status_code
         )
 
+    print(str(exc))
     # Fallback for non-DRF exceptions
     return api_response(
         success=False,

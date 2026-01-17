@@ -80,7 +80,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
             <button
               onClick={handleSend}
               disabled={disabled || !hasContent}
-              className="rounded-full bg-black p-3 text-white disabled:opacity-40"
+              className={`rounded-full bg-black p-3 text-white disabled:opacity-40 ${hasContent && `hover:bg-black/80 duration-100`}`}
             >
               <LuSendHorizontal size={20} className="-rotate-90" />
             </button>

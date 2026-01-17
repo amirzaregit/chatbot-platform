@@ -1,15 +1,17 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { ChatMessage } from '@/types/chat'
 import { useRouter } from 'next/navigation'
 
-export function useChat() {
+export function useChat(lastMessages: ChatMessage[], id: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [messages, setMessages] = useState<ChatMessage[]>(lastMessages)
   const [isLoading, setIsLoading] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const initializedRef = useRef(false) 
   const router = useRouter()
+
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return
@@ -39,7 +41,7 @@ export function useChat() {
     try {
       const buffer: string[] = []
 
-      const res = await fetch("/api/chat/stream", {
+      const res = await fetch(`/api/chat/stream/${id}/`, {
         method: "POST",
         body: JSON.stringify({ question: text }),
         signal: controller.signal,
@@ -108,7 +110,6 @@ export function useChat() {
               : msg
           )
         )
-        console.error(err)
       }
     } finally {
       setIsLoading(false)
@@ -119,6 +120,40 @@ export function useChat() {
   const cancelStreaming = () => {
     abortControllerRef.current?.abort()
   }
+
+  const syncedRef = useRef(false)
+
+  useEffect(() => {
+    syncedRef.current = false
+  }, [id])
+  
+  useEffect(() => {
+    if (syncedRef.current) return
+    if (lastMessages.length === 0) return
+  
+    setMessages(lastMessages)
+    syncedRef.current = true
+  }, [lastMessages, id])
+  
+  
+  useEffect(() => {
+    if (initializedRef.current) return
+    initializedRef.current = true
+  
+    if (lastMessages.length > 0) return
+  
+    const raw = localStorage.getItem("initMsg")
+    if (!raw) return
+  
+    const parsed = JSON.parse(raw)
+  
+    // just send it
+    sendMessage(parsed.msg)
+  
+    localStorage.removeItem("initMsg")
+  }, [id])
+  
+  
 
   return {
     messages,

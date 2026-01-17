@@ -1,5 +1,4 @@
 from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
 from rest_framework import status
 from api.responses import api_response
 from api.serializers.auth_serializer import SignupSerializer, VerifyOtpSerializer
@@ -7,9 +6,6 @@ from accounts.services import AuthService
 from rest_framework_simplejwt.tokens import RefreshToken
 
 class CreateOtp(APIView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
-
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -17,9 +13,6 @@ class CreateOtp(APIView):
         return api_response(success=True, message="OTP sent successfully.")
 
 class SignupView(APIView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
-
     def post(self, request):
         serializer = VerifyOtpSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

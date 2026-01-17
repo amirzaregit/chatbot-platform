@@ -26,7 +26,7 @@ export async function loginAction(
       };
     }
 
-    const response = await apiFetch(`${API_URL}/api/token/`, 'POST', {
+    const response = await apiFetch(`${API_URL}/api/token/`, 'POST', false,{
       email,
       password,
     });
@@ -88,7 +88,7 @@ export async function signUpSendOtpAction(
     formData: FormData
 ) {
     try {
-        await apiFetch(`${API_URL}/api/signup/otp`, "POST", {
+        await apiFetch(`${API_URL}/api/signup/otp`, "POST", false,{
             email: formData.get("email"),
         });
 
@@ -116,7 +116,7 @@ export async function signUpAction(
     formData: FormData
 ) {
     try {
-        const response = await apiFetch(`${API_URL}/api/signup/`, "POST", {
+        const response = await apiFetch(`${API_URL}/api/signup/`, "POST", false,{
             email: formData.get("email"),
             password: formData.get("password"),
             code: formData.get("otp")
@@ -167,4 +167,40 @@ export async function signUpAction(
             message: "Unexpected error",
         };
     }
+}
+
+export async function addAutCookie(refresh:string, access:string) {
+  const cookieStore = await cookies();
+
+  const accessExpires = new Date();
+  accessExpires.setMinutes(accessExpires.getMinutes() + 30);
+
+  const refreshExpires = new Date();
+  refreshExpires.setDate(refreshExpires.getDate() + 7);
+
+  cookieStore.set('usta', access, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
+    path: '/',
+    expires: accessExpires,
+  });
+
+  cookieStore.set('ustr', refresh, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
+    path: '/',
+    expires: refreshExpires,
+  });
+  
+}
+
+export async function deleteAutCookie() {
+  const cookieStore = await cookies();
+
+  cookieStore.delete('usta');
+
+  cookieStore.delete('ustr');
+  
 }

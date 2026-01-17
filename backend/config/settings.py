@@ -33,7 +33,8 @@ CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
 LLM_API_KEY = os.getenv("LLM_API_KEY")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL")
 LLM_MODEL = os.getenv("LLM_MODEL")
-OTP_WAIT_SECONDS = os.getenv("OTP_WAIT_SECONDS")
+
+SHORT_MEMORY_LIMIT = os.getenv("SHORT_MEMORY_LIMIT")
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -45,7 +46,7 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=5),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
@@ -64,7 +65,8 @@ INSTALLED_APPS = [
     'api',
     'rest_framework',
     'corsheaders',
-    'accounts'
+    'accounts',
+    'chat'
 ]
 
 MIDDLEWARE = [

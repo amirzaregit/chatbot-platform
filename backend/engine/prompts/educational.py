@@ -1,4 +1,4 @@
-def build_prompt(question: str, context: str) -> list[dict]:
+def build_prompt(question: str, history: list) -> list[dict]:
     """
     Builds a structured prompt for the LLM.
     """
@@ -8,8 +8,16 @@ def build_prompt(question: str, context: str) -> list[dict]:
     you are a polite assistant!
     never disrespect the user and never talk about sensitive topics!
     """
-
-    return [
+    
+    messages = [
         {"role": "system", "content": system_prompt.strip()},
-        {"role": "user", "content": question.strip()},
     ]
+    
+    messages.extend(history)
+    
+    messages.append({
+        "role": "user",
+        "content": question.strip()
+    })
+
+    return messages
