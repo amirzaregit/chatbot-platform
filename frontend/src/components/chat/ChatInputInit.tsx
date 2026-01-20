@@ -41,6 +41,15 @@ export function ChatInputInit({ onSend, disabled, createSession }: ChatInputProp
     }
   }
 
+  const handleFocus = () => {
+    setTimeout(() => {
+      editorRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    }, 300)
+  }
+
   return (
     <div className="p-4">
       <div className='flex justify-center w-full'>
@@ -60,6 +69,8 @@ export function ChatInputInit({ onSend, disabled, createSession }: ChatInputProp
             dir="auto"
             onInput={handleInput}
             onKeyDown={handleKeyDown}
+            onFocus={handleFocus}
+            onPointerDown={handleFocus}
             className="
               min-h-11
               max-h-50

@@ -8,7 +8,7 @@ export default function Page({ sessionId }: { sessionId: string }) {
   const { sessions, messages, loading, createSession } = useSessionInit(sessionId)
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-dvh">
       {/* Sidebar */}
       <SessionSideBar sessions={sessions}/>
 

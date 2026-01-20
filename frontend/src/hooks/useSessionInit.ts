@@ -6,7 +6,6 @@ import { ChatSession } from "@/types/session"
 import { apiFetch } from "@/lib/api"
 import { toast } from "react-hot-toast"
 import { useRouter } from "next/navigation"
-import { ApiFetchError } from "@/types/api"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
 

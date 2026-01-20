@@ -3,9 +3,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChatMessage } from '@/types/chat'
 import { useRouter } from 'next/navigation'
+import { v4 as uuidv4 } from "uuid"
 
 export function useChat(lastMessages: ChatMessage[], id: string) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL
   const [messages, setMessages] = useState<ChatMessage[]>(lastMessages)
   const [isLoading, setIsLoading] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -17,14 +17,14 @@ export function useChat(lastMessages: ChatMessage[], id: string) {
     if (!text.trim()) return
 
     const userMessage: ChatMessage = {
-      id: crypto.randomUUID(),
+      id: uuidv4(),
       role: 'user',
       content: text,
       createdAt: Date.now(),
     }
 
     const assistantMessage: ChatMessage = {
-      id: crypto.randomUUID(),
+      id: uuidv4(),
       role: 'assistant',
       content: '',
       createdAt: Date.now(),

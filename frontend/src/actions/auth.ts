@@ -181,7 +181,7 @@ export async function addAutCookie(refresh:string, access:string) {
   cookieStore.set('usta', access, {
     httpOnly: true,
     secure: true,
-    sameSite: 'lax',
+    sameSite: 'strict',
     path: '/',
     expires: accessExpires,
   });
@@ -189,7 +189,7 @@ export async function addAutCookie(refresh:string, access:string) {
   cookieStore.set('ustr', refresh, {
     httpOnly: true,
     secure: true,
-    sameSite: 'lax',
+    sameSite: 'strict',
     path: '/',
     expires: refreshExpires,
   });

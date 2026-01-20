@@ -2,6 +2,7 @@ from django.db import transaction
 from accounts.models import User, Otp
 from accounts.utils import generate_otp, send_otp
 
+
 class AuthService:
     """
     Generate and send OTP for signup.

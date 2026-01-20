@@ -15,7 +15,7 @@ export default function Page({
   const { sessions, messages, loading } = useSessions(id)
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-dvh">
       <SessionSideBar sessions={sessions} activeId={id} />
 
       <div className="flex-1">

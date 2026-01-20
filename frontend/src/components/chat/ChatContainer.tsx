@@ -10,7 +10,7 @@ export function ChatContainer({lastMessages, id} : {lastMessages: ChatMessage[],
   const { messages, sendMessage, isLoading } = useChat(lastMessages, id)
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-dvh flex-col">
       <ChatMessages messages={messages}/>
       <ChatInput onSend={sendMessage} disabled={isLoading} />
     </div>
