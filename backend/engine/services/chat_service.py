@@ -2,44 +2,67 @@ from uuid import UUID
 
 from engine.llm.client import LLMClient
 from engine.prompts.assistant import build_prompt
+from engine.retrieval.retriever import *
 from engine.services.memory_service import MemoryService
+
+
+# Shared retriever instance for semantic context lookup
+retriever = RetrieverEn()
 
 
 class ChatService:
     """
-    Orchestrates the chat flow for question-answer interactions.
+    Orchestrates the full chat pipeline.
 
-    Responsibilities:
-    - Accept user questions
-    - Retrieve relevant session memory/context
-    - Build prompts for the LLM
-    - Return full or streaming responses
+    Flow:
+    user question
+        → retrieve semantic context (RAG)
+        → retrieve short-term session memory
+        → build structured prompt
+        → invoke LLM (streaming or full)
     """
 
     def __init__(self):
         """
-        Initialize the LLM client for generating responses.
+        Initialize the chat service with an LLM client.
         """
         self.llm_client = LLMClient()
 
     def ask(self, question: str) -> str:
         """
-        Process a question and return the LLM's full answer.
+        Handle a non-streaming chat request.
 
-        Currently uses an empty context.
+        Uses a minimal prompt without session memory or retrieval
+        context (simple fallback interaction).
         """
-        prompt = build_prompt(question, "")
+        prompt = build_prompt(
+            question=question,
+            history="",
+        )
+
         answer = self.llm_client.complete(prompt)
         return answer
 
     def stream(self, question: str, user, session_id: UUID):
         """
-        Process a question and stream the LLM's response token by token.
+        Handle a streaming chat request with memory and retrieval.
 
-        Includes short-term session memory in the prompt for context.
+        - Retrieves short-term conversation memory
+        - Retrieves relevant external context via semantic search
+        - Streams the model response token-by-token
         """
         memory_service = MemoryService(session_id, user)
-        prompt = build_prompt(question, memory_service.get_short_memory())
+
+        context = retriever.get_context(
+            query=question,
+            top_n=6,
+        )
+
+        prompt = build_prompt(
+            question=question,
+            history=memory_service.get_short_memory(),
+            context=context,
+        )
 
         return self.llm_client.stream(
             prompt,
