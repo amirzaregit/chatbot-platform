@@ -1,137 +1,104 @@
-'use client';
+'use client'
 
-import { useActionState, useEffect, useState } from 'react';
-import { signUpSendOtpAction } from '@/actions/auth';
-import { signUpAction } from '@/actions/auth';
-import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
-
-const initState = {
-    success: false,
-    message: '',
-};
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import toast from 'react-hot-toast'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function SignupBox() {
-    const [sendOtpState, sendOtp, sendOtpIsPending] = useActionState(signUpSendOtpAction, initState);
-    const [signupState, signUp, verifyIsPending] = useActionState(signUpAction, initState);
-    const [step, setStep] = useState<'email' | 'otp'>('email');
+  const router = useRouter()
+  const { sendOtp, signup, loading } = useAuth()
 
-    const [password, setPassword] = useState("")
-    const [email, setEmail] = useState("")
+  const [step, setStep] = useState<'email' | 'otp'>('email')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [otp, setOtp] = useState('')
 
-    const router = useRouter();
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
 
-    const handleSignUpAction = async (formData: FormData) => {
-        formData.append("email", email);
-        formData.append("password", password);
+    const result = await sendOtp(email, password)
 
-        return signUp(formData);
-    };
+    if (result.success) {
+      toast.success(result.message)
+      setStep('otp')
+    } else {
+      toast.error(result.message)
+    }
+  }
 
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault()
 
-    useEffect(() => {
-        if(sendOtpState.message){
-            if (sendOtpState.success){
-                toast.success(sendOtpState.message)
-                setStep("otp")
-            }else{
-                toast.error(sendOtpState.message)
-            }
-        }
-    }, [sendOtpState.success, sendOtpState.message, router])
+    const result = await signup(email, password, otp)
 
-    useEffect(() => {
-        if(signupState.message){
-            if (signupState.success) {
-                toast.success(signupState.message)
-                router.push("/");
-            }else{
-                toast.error(signupState.message)
-            }
-        }
-    }, [signupState.success, signupState.message, router]);
+    if (result.success) {
+      toast.success(result.message)
+      router.replace('/')
+    } else {
+      toast.error(result.message)
+    }
+  }
 
-    return (
-        <div className="flex justify-center max-w-md w-full p-6 rounded-3xl shadow bg-gray-100">
-            <form className="w-full flex flex-col space-y-4">     
-                {step=="email" && (
-                    <>
-                        <div className="w-full flex flex-col space-y-4 relative">
-                            <input
-                                className="rounded-3xl p-4 border border-gray-300 w-full"
-                                placeholder="Email"
-                                type="email"
-                                name="email"
-                                required
-                                onChange={(e) => setEmail(e.target.value)}
-                            />
+  return (
+    <div className="flex justify-center max-w-md w-full p-6 rounded-3xl shadow bg-gray-100">
+      <form
+        onSubmit={step === 'email' ? handleSendOtp : handleSignup}
+        className="w-full flex flex-col space-y-4"
+      >
+        {step === 'email' && (
+          <>
+            <input
+              className="rounded-3xl p-4 border border-gray-300 w-full"
+              placeholder="Email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
 
-                            <input
-                                className="rounded-3xl p-4 border border-gray-300 w-full"
-                                placeholder="Submit password"
-                                type="password"
-                                name="password"
-                                minLength={6}
-                                required
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
+            <input
+              className="rounded-3xl p-4 border border-gray-300 w-full"
+              placeholder="Password"
+              type="password"
+              minLength={6}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
-                            {/* {sendOtpState.message && (
-                                <p
-                                    className={`px-4 text-xs mt-1 ${
-                                        sendOtpState.success ? 'text-green-600' : 'text-red-600'
-                                    }`}
-                                >
-                                    {sendOtpState.message}
-                                </p>
-                            )} */}
-                        </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-3xl p-4 bg-black text-white font-bold disabled:opacity-60"
+            >
+              {loading ? 'Sending...' : 'Next'}
+            </button>
+          </>
+        )}
 
-                        <button
-                            disabled={sendOtpIsPending}
-                            className="rounded-3xl p-4 bg-black text-white font-bold disabled:opacity-60"
-                            type="submit"
-                            formAction={sendOtp}
-                        >
-                            {sendOtpIsPending ? 'Sending...' : 'Next'}
-                        </button>
-                    </>
-                )}
+        {step === 'otp' && (
+          <>
+            <input
+              className="rounded-3xl p-4 border border-gray-300 w-full"
+              placeholder="Verification code"
+              type="tel"
+              minLength={4}
+              required
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+            />
 
-                {step=="otp" && (
-                    <>
-                        <div className="w-full">
-                            <input
-                                className="rounded-3xl p-4 border border-gray-300 w-full"
-                                placeholder="Verification code"
-                                type="tel"
-                                name="otp"
-                                minLength={4}
-                                required
-                            />
-
-                            {/* {signupState.message && (
-                                <p
-                                    className={`px-4 text-xs mt-1 ${
-                                        signupState.success ? 'text-green-600' : 'text-red-600'
-                                    }`}
-                                >
-                                    {signupState.message}
-                                </p>
-                            )} */}
-                        </div>
-
-                        <button
-                            disabled={verifyIsPending}
-                            className="rounded-3xl p-4 bg-black text-white font-bold disabled:opacity-60"
-                            type="submit"
-                            formAction={handleSignUpAction}
-                        >
-                            {verifyIsPending ? 'Sending...' : 'Verify'}
-                        </button>
-                    </>
-                )}
-            </form>
-        </div>
-    );
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-3xl p-4 bg-black text-white font-bold disabled:opacity-60"
+            >
+              {loading ? 'Verifying...' : 'Verify'}
+            </button>
+          </>
+        )}
+      </form>
+    </div>
+  )
 }

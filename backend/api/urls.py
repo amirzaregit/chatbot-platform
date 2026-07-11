@@ -12,7 +12,7 @@ urlpatterns = [
     path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     
-    path('signup/otp', CreateOtp.as_view()),
+    path('signup/otp/', CreateOtp.as_view()),
     path('signup/', SignupView.as_view()),
     
     path("sessions/", SessionListCreateView.as_view()),

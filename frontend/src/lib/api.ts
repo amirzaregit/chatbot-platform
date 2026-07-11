@@ -1,6 +1,5 @@
 'use server'
 
-import { ApiFetchError } from "@/types/api"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
@@ -42,14 +41,11 @@ export async function apiFetch(
   let accessToken = cookieStore.get("usta")?.value
   const refreshToken = cookieStore.get("ustr")?.value
 
-  // 🔹 No auth required
+  // No auth required
   if (!sendAuthToken) {
     const res = await makeRequest()
     const data = await safeJson(res)
 
-    if (!res.ok) {
-      throw new ApiFetchError(data?.message || "Request failed", res.status, data?.code, data)
-    }
     return data
   }
 
@@ -68,7 +64,6 @@ export async function apiFetch(
       cookieStore.delete("usta")
       cookieStore.delete("ustr")
       
-
       redirect("/login")
     }
 
@@ -87,10 +82,6 @@ export async function apiFetch(
     //  Retry original request with new token
     res = await makeRequest(refreshed.access)
     data = await safeJson(res)
-  }
-
-  if (!res.ok) {
-    throw new ApiFetchError(data?.message || "Request failed", res.status, data?.code, data)
   }
 
   return data

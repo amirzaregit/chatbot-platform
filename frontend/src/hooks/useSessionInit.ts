@@ -21,7 +21,7 @@ export function useSessionInit(sessionId?: string) {
       const res = await apiFetch(`${API_URL}/api/sessions/`, "GET", true)
       setSessions(res.data || [])
     } catch (err: any) {
-      toast.error(err.message || "Failed to fetch sessions")
+      toast.error("Login required")
     }
   }, [])
 
@@ -65,7 +65,6 @@ export function useSessionInit(sessionId?: string) {
       setMessages(mapped)
     } catch (err) {
         setMessages([])
-        toast.error("Error")
       }
        finally {
       setLoading(false)

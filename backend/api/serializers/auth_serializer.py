@@ -1,6 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
+from django.contrib.auth.password_validation import validate_password
 
 from accounts.models import User, Otp
 
@@ -19,6 +20,12 @@ class SignupSerializer(serializers.Serializer):
             )
         ]
     )
+    
+    password = serializers.CharField(write_only=True)
+    
+    def validate_password(self, value):
+        validate_password(value)
+        return value
 
     def validate_email(self, value):
         """
@@ -43,8 +50,12 @@ class VerifyOtpSerializer(serializers.Serializer):
     """
 
     email = serializers.EmailField()
-    password = serializers.CharField(min_length=6)
+    password = serializers.CharField(write_only=True)
     code = serializers.CharField(min_length=4)
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
 
     def validate(self, data):
         """

@@ -4,11 +4,8 @@ from chat.models import *
 class ChatSessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatSession
-        fields = [
-            "id",
-            "title",
-            "created_at",
-        ]
+        fields = "__all__"
+        read_only_fields = ['owner', 'id', 'created_at']
 
 class ChatMessageSerializer(serializers.ModelSerializer):
     role = serializers.SerializerMethodField()

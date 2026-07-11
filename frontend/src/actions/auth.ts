@@ -88,13 +88,22 @@ export async function signUpSendOtpAction(
     formData: FormData
 ) {
     try {
-        await apiFetch(`${API_URL}/api/signup/otp`, "POST", false,{
+        const response = await apiFetch(`${API_URL}/api/signup/otp`, "POST", false,{
             email: formData.get("email"),
         });
 
+        console.log(response)
+
+        if(response.status == 400){
+          return {
+            success: false,
+            message: "email is already registered",
+          };
+        }
+
         return {
             success: true,
-            message: "OTP sent to your email",
+            message: "code has been sended to your email",
         };
     } catch (err) {
         if (err instanceof ApiFetchError) {
@@ -122,8 +131,13 @@ export async function signUpAction(
             code: formData.get("otp")
         });
 
+        console.log(response)
+
         if (!response.data?.access || !response.data?.refresh) {
-            throw new Error("SignUp failed: invalid credentials");
+            return {
+              success: false,
+              message: "code is wrong",
+            };
         }
     
         const cookieStore = await cookies();

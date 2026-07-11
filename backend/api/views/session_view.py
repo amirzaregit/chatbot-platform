@@ -35,13 +35,12 @@ class SessionListCreateView(APIView):
         """
         Create a new chat session for the current user.
         """
-        ChatSessionSerializer(
-            data={"title": request.data["title"]}
-        ).is_valid()
+        serializer = ChatSessionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
         current_session = ChatSessionService.create_session(
             user=request.user,
-            title=request.data["title"],
+            title=serializer.validated_data['title'],
         )
 
         serializer = ChatSessionSerializer(current_session)

@@ -17,6 +17,7 @@ class CreateOtp(APIView):
 
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
+        print(request.data)
         serializer.is_valid(raise_exception=True)
 
         AuthService.send_signup_otp(

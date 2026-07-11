@@ -27,7 +27,8 @@ class ChatSession(models.Model):
     )
     title = models.CharField(
         max_length=30,
-        blank=True,
+        blank=False,
+        null=False
     )
     created_at = models.DateTimeField(auto_now_add=True)
 

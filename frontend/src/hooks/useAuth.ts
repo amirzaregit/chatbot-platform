@@ -27,8 +27,8 @@ export function useAuth() {
 
       const response = await apiFetch(`${API_URL}/api/token/`, 'POST', false, { email, password })
 
-      if (!response?.access || !response?.refresh) {
-        const msg = 'Invalid login response'
+      if (response.status == 401) {
+        const msg = 'email or password is wrong'
         setState({ success: false, message: msg })
         return { success: false, message: msg }
       }
@@ -46,10 +46,15 @@ export function useAuth() {
     }
   }
 
-  const sendOtp = async (email: string) => {
+  const sendOtp = async (email: string, password: string) => {
     setLoading(true)
     try {
-      await apiFetch(`${API_URL}/api/signup/otp`, 'POST', false, { email })
+      const response = await apiFetch(`${API_URL}/api/signup/otp/`, 'POST', false, { email, password })
+      if (response.status == 400){
+        const msg = 'email is already exists or not valid'
+        setState({ success: false, message: msg })
+        return { success: false, message: msg }
+      }
       setState({ success: true, message: 'OTP sent to your email' })
       return { success: true, message: 'OTP sent to your email' }
     } catch (err) {
@@ -71,12 +76,13 @@ export function useAuth() {
       })
 
       if (!response.data?.access || !response.data?.refresh) {
-        const msg = 'SignUp failed: invalid credentials'
+        const msg = 'code is wrong'
         setState({ success: false, message: msg })
         return { success: false, message: msg }
       }
 
       setState({ success: true, message: 'Account created' })
+      addAutCookie(response.data?.refresh, response.data?.access)
       return { success: true, message: 'Account created', data: response.data }
     } catch (err) {
       const msg = err instanceof ApiFetchError ? err.message : 'Unexpected error'

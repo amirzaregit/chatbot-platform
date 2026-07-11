@@ -30,6 +30,7 @@ def api_response(
             "data": data,
             "message": message,
             "error": error,
+            "status": status_code
         },
         status=status_code,
     )
